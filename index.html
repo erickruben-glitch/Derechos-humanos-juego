@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafío: Derechos Humanos</title>
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --success: #48bb78;
+            --error: #f56565;
+            --bg: #f7fafc;
+            --text: #2d3748;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        #game-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #edf2f7;
+            border-radius: 5px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        #progress {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        h1 { font-size: 1.5rem; margin-bottom: 1rem; }
+        
+        .question {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            min-height: 80px;
+        }
+
+        .options {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        button {
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+            font-weight: bold;
+            color: white;
+        }
+
+        .btn-true { background-color: var(--success); }
+        .btn-false { background-color: var(--error); }
+        
+        button:hover { opacity: 0.9; transform: translateY(-2px); }
+        button:active { transform: translateY(0); }
+
+        #feedback {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .correct { background-color: #c6f6d5; color: #22543d; }
+        .incorrect { background-color: #fed7d7; color: #822727; }
+
+        .hidden { display: none !important; }
+        
+        #result-screen { padding: 1rem; }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div id="start-screen">
+            <h1>🌍 El Camino de los Derechos Humanos</h1>
+            <p>¿Crees que conoces tus derechos fundamentales? Pon a prueba tus conocimientos en este desafío.</p>
+            <button class="btn-true" style="background: var(--primary)" onclick="startGame()">¡Empezar Juego!</button>
+        </div>
+
+        <div id="quiz-screen" class="hidden">
+            <div class="progress-bar"><div id="progress"></div></div>
+            <div id="question-counter">Pregunta 1 de 5</div>
+            <p class="question" id="question-text"></p>
+            <div class="options">
+                <button class="btn-true" onclick="checkAnswer(true)">VERDADERO</button>
+                <button class="btn-false" onclick="checkAnswer(false)">FALSO</button>
+            </div>
+            <div id="feedback"></div>
+        </div>
+
+        <div id="result-screen" class="hidden">
+            <h2>¡Reto Completado! 🎓</h2>
+            <p id="score-text"></p>
+            <p>Recuerda: Los derechos humanos son universales, indivisibles y nos pertenecen a todos por igual.</p>
+            <button class="btn-true" style="background: var(--primary)" onclick="location.reload()">Jugar de nuevo</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                text: "¿Los derechos humanos se aplican a todas las personas, sin importar su nacionalidad o religión?",
+                answer: true,
+                explanation: "¡Exacto! Son universales."
+            },
+            {
+                text: "¿Existen personas que tienen más derechos que otras debido a su riqueza?",
+                answer: false,
+                explanation: "Falso. Todos nacemos libres e iguales en dignidad y derechos."
+            },
+            {
+                text: "¿El derecho a la educación es un derecho humano fundamental?",
+                answer: true,
+                explanation: "¡Correcto! La educación permite el desarrollo de la persona y la sociedad."
+            },
+            {
+                text: "¿Pueden quitarte tus derechos si te portas mal en la escuela?",
+                answer: false,
+                explanation: "Falso. Los derechos son inherentes e inalienables; nadie puede quitártelos."
+            },
+            {
+                text: "¿Tener derechos también implica respetar los derechos de los demás?",
+                answer: true,
+                explanation: "¡Así es! El respeto mutuo es la base de la convivencia."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        function startGame() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('question-text').innerText = q.text;
+            document.getElementById('question-counter').innerText = `Pregunta ${currentQuestion + 1} de ${questions.length}`;
+            document.getElementById('progress').style.width = `${(currentQuestion / questions.length) * 100}%`;
+            document.getElementById('feedback').classList.add('hidden');
+        }
+
+        function checkAnswer(userAnswer) {
+            const q = questions[currentQuestion];
+            const feedbackDiv = document.getElementById('feedback');
+            
+            feedbackDiv.classList.remove('hidden', 'correct', 'incorrect');
+            
+            if (userAnswer === q.answer) {
+                score++;
+                feedbackDiv.innerText = "¡Correcto! " + q.explanation;
+                feedbackDiv.classList.add('correct');
+            } else {
+                feedbackDiv.innerText = "No es correcto. " + q.explanation;
+                feedbackDiv.classList.add('incorrect');
+            }
+
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < questions.length) {
+                    showQuestion();
+                } else {
+                    showResults();
+                }
+            }, 2500);
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('score-text').innerText = `Tu puntuación: ${score} de ${questions.length}`;
+        }
+    </script>
+</body>
+</html>
+
